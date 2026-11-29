@@ -1,0 +1,18 @@
+# outputs and data are never tracked
+outputs/
+data/
+logs/
+figures/
+*.csv
+!reference/*.csv
+*.xlsx
+*.docx
+*.png
+*.pdf
+*.jpg
+*.nii
+*.nii.gz
+__pycache__/
+*.pyc
+config_local.py
+.DS_Store

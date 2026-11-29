@@ -37,7 +37,7 @@ bash run_all.sh
 | `03_imaging_markers.py` | CAT12 total and regional gray matter volumes and Ch4; FLAIR white matter hyperintensities |
 | `04_subtypes.py` | Thresholds by disease year; subtype in each disease year; baseline, year-5 and year-10 subtypes |
 | `05_analysis_frame.py` | Marker transformations; Table 1; subtype stability; participants with and without follow-up |
-| `06_models_by_year.py` | GEE models across disease years 1 to 10 (primary and secondary families), year-specific models, sensitivity analyses, other markers, FreeSurfer check |
+| `06_models_by_year.py` | GEE models across disease years 1 to 10 (99 markers, one false discovery rate correction), year-specific models, sensitivity analyses, other markers, FreeSurfer check |
 | `07_subtype_agreement.py` | Cohen's kappa, baseline vs year 5, with bootstrap CI |
 | `08` to `12` | Figures 1 to 3 and Supplementary Figures 1 and 2 |
 | `13_check_scopa_scoring.py` | SCOPA-AUT totals compared with PPMI's own totals |
@@ -48,7 +48,7 @@ The subtype step stops if the published reference values are not reproduced.
 
 Everything is written to `outputs/` (not tracked):
 
-- `outputs/tables/`: participant flow, reference thresholds, Table 1, subtype stability, follow-up comparison, transformations, and the model tables (`byyear_primary.csv`, `byyear_secondary.csv`, `byyear_yearly.csv`, `byyear_sensitivity.csv`, `byyear_descriptive.csv`, `byyear_freesurfer_check.csv`);
+- `outputs/tables/`: participant flow, reference thresholds, Table 1, subtype stability, follow-up comparison, transformations, and the model tables (`byyear_primary.csv`, `byyear_yearly.csv`, `byyear_sensitivity.csv`, `byyear_descriptive.csv`, `byyear_freesurfer_check.csv`);
 - `outputs/figures/`: Figures 1 to 3 and Supplementary Figures 1 and 2 (PNG and PDF);
 - `outputs/logs/`: one log per script;
 - `outputs/data/`: participant-level derived files. These contain PPMI data and must not be shared.

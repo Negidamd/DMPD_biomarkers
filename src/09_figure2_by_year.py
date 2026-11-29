@@ -5,6 +5,8 @@ grouped by system. In (B), years with fewer than 20 DM-PD or 20 non-DM-PD are bl
 that could not be estimated (complete separation). The colour gradient is oriented so that red is the worse
 direction: -ln(OR) where lower values are worse, +ln(OR) for SAA status.
 """
+import re
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -33,7 +35,16 @@ TH = {"lateralorbitofrontal": "Lateral orbitofrontal", "inferiortemporal": "Infe
 HIGH_IS_WORSE = {"SAA_CSF_POS"}
 
 
+def region_name(lab):
+    # neuromorphometrics labels start with an abbreviation: "Calc calcarine cortex" -> "Calcarine cortex"
+    if lab.startswith("MSFG"):
+        return "Medial superior frontal"
+    return re.sub(r"^[A-Z][A-Za-z]*\s+(?=[a-z])", "", lab).capitalize()
+
+
 def name(v):
+    if v not in NAMES and ov.loc[v, "family"] == "CAT12 regional volume":
+        return region_name(ov.loc[v, "marker"])
     return NAMES.get(v) or TH.get(ov.loc[v, "marker"], ov.loc[v, "marker"].capitalize())
 
 

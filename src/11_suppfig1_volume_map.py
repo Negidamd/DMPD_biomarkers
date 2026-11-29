@@ -1,7 +1,7 @@
 """Supplementary Figure 1: CAT12 regional gray matter volume and DM-PD across disease years 1-10.
 
 Every region is coloured by -ln(OR) per SD from the overall GEE model (M1): the 58 neuromorphometrics structures
-of the secondary family and Ch4 (Julich-Brain labels 25 and 26, primary family), which replaces the broader
+and Ch4 (Julich-Brain labels 25 and 26), which replaces the broader
 neuromorphometrics basal forebrain label. Red = smaller volume in DM-PD; black outline = q < 0.05.
 """
 import matplotlib
@@ -20,9 +20,7 @@ NM, JU = config.ATLAS_DIR / "cat12_neuromorphometrics", config.ATLAS_DIR / "juli
 plt.rcParams.update({"font.family": "Arial", "font.size": 8, "font.weight": "normal", "pdf.fonttype": 42})
 
 p = pd.read_csv(TAB_DIR / "byyear_primary.csv")
-s = pd.read_csv(TAB_DIR / "byyear_secondary.csv")
-cat = pd.concat([s, p[p["var"] == "CAT_Ch4"]])
-cat = cat[cat.test == "overall"]
+cat = p[(p["family"] == "CAT12 regional volume") & (p.test == "overall")]
 assert len(cat) == 59
 
 tmpl = datasets.load_mni152_template(resolution=1)

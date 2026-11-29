@@ -11,9 +11,9 @@ participant. Continuous markers and continuous covariates are standardized acros
   M2 change:  M1 + marker x (disease year - 1)                              -> ratio of ORs per disease year
 A model is fitted when at least 20 participants are DM-PD in at least one disease year.
 
-Primary family (41 markers, one Benjamini-Hochberg correction over 82 tests): DaT SBR striatum, caudate, putamen;
-CAT12 total gray matter and Ch4 volume; FreeSurfer thickness of 34 regions; CSF SAA status; T50 (SAA-positive).
-Secondary family: the 58 other CAT12 regional volumes (116 tests, one BH correction).
+Primary family (99 markers, one Benjamini-Hochberg correction over 198 tests): DaT SBR striatum, caudate, putamen;
+CAT12 total gray matter, Ch4 volume and the 58 other regional volumes; FreeSurfer thickness of 34 regions; CSF SAA
+status; T50 (SAA-positive).
 Also: logistic models within each disease year; sensitivity analyses of the primary tests with q < 0.05; the other
 baseline markers (M1, BH within family); FreeSurfer total gray matter as a check on the CAT12 measure.
 """
@@ -45,12 +45,13 @@ CONT_COV = {"age", "CAT_TIV", "eTIV", "mri_qc", "updrs3", "moca", "scopa"}
 PRIMARY = (["DAT_STRIATUM_REF_CWM", "DAT_CAUDATE_REF_CWM", "DAT_PUTAMEN_REF_CWM", "CAT_GM_total", "CAT_Ch4"]
            + dic.loc[dic["family"].eq("Cortical thickness"), "var"].tolist() + ["SAA_CSF_POS", "SAA_KIN_T50"])
 # Ch4 replaces the broader neuromorphometrics basal forebrain label
-SECONDARY = dic.loc[dic["family"].eq("CAT12 regional volume") & ~dic["var"].isin(["CAT_Ch4", "CAT_GM_Basal Forebrain"]),
-                    "var"].tolist()
-assert len(PRIMARY) == 41 and len(SECONDARY) == 58, (len(PRIMARY), len(SECONDARY))
+REGIONAL = dic.loc[dic["family"].eq("CAT12 regional volume") & ~dic["var"].isin(["CAT_Ch4", "CAT_GM_Basal Forebrain"]),
+                   "var"].tolist()
+PRIMARY = PRIMARY + REGIONAL
+assert len(PRIMARY) == 99, len(PRIMARY)
 info = dic.drop_duplicates("var").set_index("var")
 
-need = sorted(set(PRIMARY + SECONDARY + ["age", "male", "mri_qc", "CAT_TIV", "sporadic"] + SCANNER + SEVERITY))
+need = sorted(set(PRIMARY + ["age", "male", "mri_qc", "CAT_TIV", "sporadic"] + SCANNER + SEVERITY))
 d0 = py.merge(fr[["PATNO"] + need], on="PATNO", how="left")
 log(f"Participant-years: {len(d0)} from {d0.PATNO.nunique()} participants; DM-PD records {int(d0.dm.sum())}, "
     f"participants ever DM-PD {d0.groupby('PATNO').dm.max().sum():.0f}")
@@ -126,14 +127,12 @@ def family_table(markers, label):
     return t
 
 
-prim = family_table(PRIMARY, "Primary (41 markers x 2 tests)")
+prim = family_table(PRIMARY, "Primary (99 markers x 2 tests)")
 prim.to_csv(TAB_DIR / "byyear_primary.csv", index=False)
-sec = family_table(SECONDARY, "Secondary regional volumes (58 x 2)")
-sec.to_csv(TAB_DIR / "byyear_secondary.csv", index=False)
 
 # Logistic regression within each disease year (descriptive), years with >= 20 DM-PD and >= 20 non-DM-PD
 rows = []
-for x in PRIMARY + SECONDARY:
+for x in PRIMARY:
     covs0 = COV[info.loc[x, "covariates"]]
     for y in range(1, MAX_YEAR + 1):
         d, covs = prep(d0[d0["year"] == y], x, covs0)

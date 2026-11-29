@@ -4,6 +4,8 @@ years with >= 20 DM-PD and >= 20 non-DM-PD); solid line and band = overall GEE O
 Panels: every primary marker with q < 0.05 in M1 or M2, plus striatal DaT, total gray matter, Ch4 and SAA status.
 Colour = direction of the overall association: blue = lower in DM-PD, red = higher, grey = q >= 0.05.
 """
+import re
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -33,10 +35,19 @@ BAND = {"down": "#DCE4F6", "up": "#FBDAD8", "ns": "#EDEDED"}
 LINE = {"down": st.DOWN, "up": st.UP, "ns": "#8C8C8C"}
 
 
+def region_name(lab):
+    # neuromorphometrics labels start with an abbreviation: "Calc calcarine cortex" -> "Calcarine cortex"
+    if lab.startswith("MSFG"):
+        return "Medial superior frontal"
+    return re.sub(r"^[A-Z][A-Za-z]*\s+(?=[a-z])", "", lab).capitalize()
+
+
 def name(v):
     if v in NAMES:
         return NAMES[v]
     lab = ov.loc[v, "marker"]
+    if ov.loc[v, "family"] == "CAT12 regional volume":
+        return region_name(lab)
     return TH.get(lab, lab.capitalize())
 
 

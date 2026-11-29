@@ -4,13 +4,13 @@ A. our totals vs the `scopa` total of the PPMI Curated Data Cut (all cohorts, ev
 B. our totals vs the complete-case totals of the merged file (SCAU_TOTAL), analysis population
 C. participants who gain a baseline total with the PPMI rule, by sex and age
 
-Writes tables/scopa_scoring_check.csv and logs/13_check_scopa_scoring.log.
+Writes tables/scopa_scoring_check.csv and logs/12_check_scopa_scoring.log.
 """
 import pandas as pd
 
 from common import config, POPULATION_FILE, TAB_DIR, Logger, scopa_ppmi_scores
 
-log = Logger("13_check_scopa_scoring.log")
+log = Logger("12_check_scopa_scoring.log")
 sc = scopa_ppmi_scores()
 rows = []
 

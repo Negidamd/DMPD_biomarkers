@@ -1,4 +1,4 @@
-"""Supplementary Figure 2: year-specific odds ratios with 95% CIs (logistic regression within each disease year,
+"""Supplementary Figure 1: year-specific odds ratios with 95% CIs (logistic regression within each disease year,
 years with >= 20 DM-PD and >= 20 non-DM-PD); solid line and band = overall GEE OR and 95% CI (M1).
 
 Panels: every primary marker with q < 0.05 in M1 or M2, plus striatal DaT, total gray matter, Ch4 and SAA status.
@@ -116,5 +116,5 @@ for ax in axes[:len(panels)]:
                 clash.append(ax.get_title())
 assert not clash, f"text overlaps data in: {sorted(set(clash))}"
 for ext in ("png", "pdf"):
-    fig.savefig(FIG_DIR / f"suppfig2_yearly_odds_ratios.{ext}", dpi=290, bbox_inches="tight", pad_inches=0.03)
+    fig.savefig(FIG_DIR / f"suppfig1_yearly_odds_ratios.{ext}", dpi=290, bbox_inches="tight", pad_inches=0.03)
 print(f"{len(panels)} panels")

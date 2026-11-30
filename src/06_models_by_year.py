@@ -15,7 +15,7 @@ Primary family (99 markers, one Benjamini-Hochberg correction over 198 tests): D
 CAT12 total gray matter, Ch4 volume and the 58 other regional volumes; FreeSurfer thickness of 34 regions; CSF SAA
 status; T50 (SAA-positive).
 Also: logistic models within each disease year; sensitivity analyses of the primary tests with q < 0.05; the other
-baseline markers (M1, BH within family); FreeSurfer total gray matter as a check on the CAT12 measure.
+baseline markers (M1, BH within family).
 """
 import warnings
 
@@ -180,22 +180,4 @@ for fam, g in dt[dt.p.notna()].groupby("family"):
 dt.to_csv(TAB_DIR / "byyear_descriptive.csv", index=False)
 log("\nOther markers with q < 0.05: " + (", ".join(dt.loc[dt.q_family < 0.05, "marker"]) or "none"))
 
-# FreeSurfer total gray matter as a check on CAT12 total gray matter: full sample and participants with both
-fsv = ["MRI_VOL_TotalGrayVol", "CAT_GM_total", "age", "male", "eTIV", "mri_qc", "CAT_TIV"] + SCANNER
-d0 = py.merge(fr[["PATNO"] + fsv], on="PATNO", how="left")
-both = set(fr.dropna(subset=["MRI_VOL_TotalGrayVol", "CAT_GM_total"]).PATNO)
-fsrows = []
-for lab, x, sub in (("FreeSurfer, full sample", "MRI_VOL_TotalGrayVol", None),
-                    ("CAT12, full sample", "CAT_GM_total", None),
-                    ("FreeSurfer, participants with both", "MRI_VOL_TotalGrayVol", lambda d: d.PATNO.isin(both)),
-                    ("CAT12, participants with both", "CAT_GM_total", lambda d: d.PATNO.isin(both))):
-    r = [r for r in fit_both(d0, x, subset=sub) if r["test"] == "overall"][0]
-    fsrows.append(dict(r, model=lab))
-fsc = pd.DataFrame(fsrows)
-fsc.to_csv(TAB_DIR / "byyear_freesurfer_check.csv", index=False)
-r_fc = fr.loc[fr.PATNO.isin(both) & fr.PATNO.isin(py.PATNO), ["MRI_VOL_TotalGrayVol", "CAT_GM_total"]].corr().iloc[0, 1]
-log("\nFreeSurfer check (overall model):")
-for _, r in fsc.iterrows():
-    log(f"  {r.model:36s} OR {r.OR:.2f} [{r.lo:.2f}, {r.hi:.2f}] p={r.p:.4f} ({r.n_part} participants)")
-log(f"  r(FreeSurfer, CAT12 total gray matter) = {r_fc:.3f} in {len(both & set(py.PATNO))} participants")
 log.save()
